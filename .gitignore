@@ -1,0 +1,20 @@
+# Local user data & generated artifacts (NEVER commit your personal stats/HTML!)
+data/
+dashboard.html
+screenshots/
+*.png
+!assets/*.png
+!examples/demo_stats.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
