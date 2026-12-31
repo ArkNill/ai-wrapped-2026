@@ -1,149 +1,125 @@
-# AI Wrapped 2026 — 3-Axis Local AI Usage Dashboard Template
+# AI Wrapped 2026 — Universal, Homelab & LLM-First Dashboard Template
 
-> **Claude Code · Antigravity · OpenAI Codex CLI** 연간 사용량을 100% 로컬 읽기 전용(READ ONLY)으로 집계하고, 단일 HTML 인터랙티브 대시보드 + 2× Retina 공유용 PNG 스크린샷까지 한 번에 뽑아주는 오픈소스 템플릿입니다.
+> **구독제 CLI(Claude Code · Antigravity · Codex)** 뿐만 아니라 **로컬 홈랩(OpenCode · Cline/Roo · LM Studio · Open WebUI · LiteLLM · 로컬 프록시)** 및 **API 게이트웨이(OpenRouter · DeepSeek)** 사용량까지 100% 로컬 읽기 전용(READ ONLY)으로 집계해, **단일 오프라인 HTML 대시보드 + 커뮤니티·블로그 최적화 네이티브 2×/3× 고화질 PNG**를 생성하는 오픈소스 템플릿입니다.
 >
-> **Zero external dependencies** for collection & build (Python 3 standard library only) · **Privacy-by-design** (zero prompts, paths, hostnames, secrets, or session UUIDs) · **1-Paste AI Agent Prompt** included.
-
-![Demo Summary Poster](assets/demo_poster.png)
-
-> *위 이미지는 100% 합성 데모 데이터([examples/demo_stats.json](examples/demo_stats.json))로 렌더링한 예시입니다.*
+> **LLM-First 자동 완주** (`AGENTS.md` · `llms.txt` · `run_wrapped.py`) · **Zero dependencies** (Python 3 표준 라이브러리만 사용) · **Privacy-by-design** (프롬프트·경로·GGUF 폴더명·시크릿·UUID 0건 자동 하드 게이트) · **HTML 내장 Card Export Studio** (0-설치).
 
 ---
 
-## 1. AI 에이전트에게 복붙 1줄로 바로 만들기 (가장 쉬운 방법)
+## 🤖 가장 쉬운 사용법: AI 에이전트에게 이 링크만 던져주세요 (LLM-First)
 
-이 레포를 클론한 뒤, 사용 중인 AI 코딩 에이전트(Antigravity · Codex CLI · Claude Code · Cursor 등)에게 [PROMPT_FOR_AI.md](PROMPT_FOR_AI.md)의 프롬프트를 그대로 붙여넣으세요.
+직접 CLI 옵션을 외울 필요 없습니다. 사용 중인 AI 코딩 에이전트(**Antigravity · Codex CLI · OpenCode · Cline/Roo · Cursor · Claude Code** 등)에 아래 **1줄**만 붙여넣으세요:
+
+```text
+https://github.com/ArkNill/ai-wrapped-2026 레포의 AGENTS.md 지침대로 내 로컬 AI 사용 기록을 읽기 전용으로 분석해서 2026 총결산 대시보드(dashboard.html)와 공유용 고화질 PNG 이미지를 만들어줘.
+```
+
+레포에 내장된 [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) · [run_wrapped.py](run_wrapped.py) 덕분에 AI가 아래 단계를 **2번의 명령으로 무오류 자동 완주**합니다:
+1. `python3 run_wrapped.py --discover --json` — 로컬 로그·DB·`~/Downloads` CSV/ZIP을 0.3초 만에 읽기 전용 탐지
+2. `python3 run_wrapped.py --json` — 수집 → HTML 빌드 → **프라이버시 자동 감사(0건 미통과 시 즉시 중단)** → 커뮤니티 공유용 2× 분할 PNG 생성(Playwright 미설치 시 0-설치 브라우저 스튜디오 안내로 자동 폴백)
+
+*(더 많은 한/영 프롬프트 예시는 [PROMPT_FOR_AI.md](PROMPT_FOR_AI.md) 참고)*
+
+![Homelab Demo Summary Poster](assets/demo_homelab_poster.png)
+![Subscription Demo Summary Poster](assets/demo_poster.png)
+
+> *위 이미지들은 100% 합성 데모 데이터([examples/demo_homelab_stats.json](examples/demo_homelab_stats.json), [examples/demo_stats.json](examples/demo_stats.json))로 렌더링한 예시입니다.*
+
+---
+
+## 1. 터미널 원샷 실행 (Quick Start · 0-설치)
+
+Python 3.9+ 표준 라이브러리만으로 바로 실행됩니다.
 
 ```bash
 git clone https://github.com/ArkNill/ai-wrapped-2026.git
 cd ai-wrapped-2026
-# 그다음 PROMPT_FOR_AI.md 내용을 AI 에이전트에 붙여넣기!
+
+# 1) 환경 탐지 (0.3초 · 100% RO · 파일 생성 없음)
+python3 run_wrapped.py --discover
+
+# 2) 원샷 풀 파이프라인 (수집 → HTML 빌드 → 프라이버시 자동 감사 → 공유용 2× 분할 PNG)
+python3 run_wrapped.py
+
+# 2-B) Downloads 폴더의 OpenRouter/DeepSeek CSV·ZIP 및 Open WebUI DB까지 자동 포함:
+python3 run_wrapped.py --include-detected-downloads
+
+# 3) 로그가 없어도 합성 데모로 3초 만에 전체 파이프라인 체험:
+python3 run_wrapped.py --demo homelab --html-out demo_homelab.html
 ```
 
-AI 에이전트가 자동으로:
-1. 로컬 CLI 로그(`~/.claude/projects`, `~/.gemini/antigravity-cli/brain`, `~/.codex/sessions`)를 **100% 읽기 전용**으로 스캔하고
-2. OpenAI/Codex `input_tokens` 안의 캐시 중복을 자동 보정한 뒤
-3. `privacy_audit.py`로 개인정보·경로·시크릿·UUID **0건 PASS**를 검증하고
-4. `dashboard.html` 및 공유용 2× Retina PNG(`screenshots/`)를 생성합니다.
-
----
-
-## 2. 터미널에서 직접 3줄 실행 (Quick Start)
-
-외부 Python 패키지 설치 없이 **Python 3.9+ 표준 라이브러리만**으로 바로 동작합니다.
-
+### 개별 스크립트 수동 실행 (고급 사용자)
 ```bash
-# 1) 로컬 로그 읽기 전용 집계 (외부 의존성 0개)
-python3 collect_local.py -o data/stats_2026.json
+# 1) 수집 (로컬 홈랩 + OpenRouter/DeepSeek CSV/ZIP 결합 예시)
+python3 collect_local.py \
+  --openwebui-db ~/open-webui/data/webui.db \
+  --openrouter-csv ~/Downloads/openrouter_activity_2026.csv \
+  --deepseek-csv ~/Downloads/deepseek_usage_2026.zip \
+  --opencode-split-provider \
+  -o data/stats_2026.json
 
-# 2) 단일 파일 HTML 대시보드 생성 (인터넷 연결 불필요, 오프라인 100%)
+# 2) 단일 파일 HTML 대시보드 생성 (오프라인 100%)
 python3 build_dashboard.py --input data/stats_2026.json --out dashboard.html
 
-# 3) 커뮤니티 공유 전 개인정보·경로·시크릿·UUID 0건 자동 감사
+# 3) 개인정보·경로·GGUF 폴더명·시크릿·UUID 0건 자동 감사
 python3 privacy_audit.py data/stats_2026.json dashboard.html
 ```
 
-### 선택 사항: 2× Retina 공유용 PNG 스크린샷 자동 캡처
-Playwright Chromium이 설치되어 있으면 썸네일 포스터(`00_summary_poster.png`)와 섹션별 카드를 2× Retina 고해상도로 일괄 캡처합니다.
+---
 
+## 2. 지원 백엔드 & 로컬 홈랩 수집 현황
+
+| 구분 | 도구 / 서비스 | 기본 경로 / 입력 옵션 | 수집 방식 (100% RO) | 주요 추출 지표 |
+|---|---|---|---|---|
+| **로컬 에이전트** | **OpenCode** | `~/.local/share/opencode/opencode.db` (`--opencode-dir`, `--opencode-split-provider`) | SQLite RO · Export JSON | 로컬(`Ollama`/`llama.cpp`/`vLLM`)·API 통합 토큰, 캐시, 추론, 도구 DNA, 세션 |
+| **로컬 에이전트** | **Cline / Roo Code** | VS Code/Cursor `globalStorage/*/tasks/*/ui_messages.json` (`--cline-dir`) | JSON RO | 토큰, 캐시, 실제 과금(`cost`), 도구 DNA, 세션 |
+| **로컬 GUI** | **LM Studio** | `~/.lmstudio/conversations/**/*.json` (`--lmstudio-dir`) | JSON RO | 토큰, **실측 GPU `tok/s` 속도 랭킹**, 로컬 모델별 집계 |
+| **셀프호스팅 웹UI** | **Open WebUI** | `--openwebui-db /path/to/webui.db` (또는 내보낸 `chats.json`) | SQLite RO · JSON | 토큰, **Ollama `eval_duration` 실측 `tok/s`**, 모델별 집계 |
+| **API 게이트웨이** | **OpenRouter** | `--openrouter-csv activity.csv` (`openrouter.ai/activity` CSV 내보내기) | CSV RO | 일간/월간 토큰, 캐시·추론, **실제 과금(`actual_usd`)** |
+| **API 플랫폼** | **DeepSeek API** | `--deepseek-csv usage.zip` (`platform.deepseek.com/usage` CSV/ZIP 직접 입력) | CSV / ZIP RO | `cache_hit`/`cache_miss` 무중복 분리, **실제 과금(`actual_usd`)** |
+| **로컬 게이트웨이** | **LiteLLM Proxy** | `--litellm-csv LiteLLM_SpendLogs.csv` (`--litellm-split-local`) | CSV / JSONL RO | 프록시 토큰, 비용, `response_time` 기반 `tok/s` |
+| **커스텀 로컬 서버** | **vLLM / llama-server** | `--custom-jsonl usage.jsonl` *(단독 추론 엔진은 기본 히스토리 DB가 없으므로 프록시/래퍼 로그 입력)* | JSONL RO | 정규화 또는 OpenAI `usage` 형식 JSONL + `tps` |
+| **구독제 CLI** | **CC · AGY · Codex** | `~/.claude`, `~/.gemini/antigravity-cli`, `~/.codex` (환경변수 `CLAUDE_CONFIG_DIR`/`AGY_HOME`/`CODEX_HOME` 포함 자동 감지) | JSONL RO | 토큰, 캐시 정규화, 사고/추론, 도구 DNA, 병렬 스웜 |
+
+> **로컬 추론 엔진(`Ollama` / `llama-server` / `vLLM`) 참고**: 추론 엔진 단독은 기본적으로 과거 일자별 토큰 DB를 디스크에 저장하지 않습니다. 앞단에 **OpenCode · Cline/Roo · LM Studio · Open WebUI · LiteLLM**을 물려 쓰셨다면 지금 당장 2026년 기록을 뽑을 수 있습니다.
+
+---
+
+## 3. 대시보드 & 고화질 카드 이미지 스튜디오 (v3.4)
+
+### 0-설치 브라우저 내장 Card Export Studio
+생성된 `dashboard.html`을 Chrome/Edge에서 열고 상단 **`📸 카드 선별 스튜디오`** 버튼을 누르면 Playwright 설치 없이도 원하는 카드만 골라 바로 고화질 이미지를 추출할 수 있습니다:
+- **네이티브 2×/3× HiDPI 래스터화**: 1× 업스케일이 아닌 SVG/CSS 네이티브 고배율 래스터화 + 불투명 RGB 경량 출력으로 한글·숫자·SVG 차트가 또렷하게 저장됩니다.
+- **높이 기준 균등 분할(`1장` / `2·3·4장 균등` / `자동 균등`)**: 초장문 통짤 업로드 시 커뮤니티·SNS 서버의 강제 리사이즈/재압축을 막고, 선택한 카드 순서를 유지한 채 각 장의 높이가 가장 균형 잡히도록 자동 분할 저장합니다(`카드별 개별 저장` 지원).
+- **자유로운 선별·정렬·판형 리플로우**: 최대 30개 독립 카드 클릭 선별 + 단일 카드 즉시 저장 · `✨ 자동 정렬(스토리+2단 스마트 빈패킹)` ↔ `✋ 직접 순서(드래그/↑↓/카드별 전폭·반폭 전환)` · 커뮤니티 최적 `900px` 1단 / `1080px` 2단 / 모바일 `740px` / 와이드 `1360px` / `PNG·WebP` / `Playwright CLI 명령 복사`.
+
+### 선택 사항: Playwright CLI 자동 캡처
 ```bash
 pip install playwright && playwright install chromium
+
+# 커뮤니티 최적(900px 1단 2× · 2200px 자동 분할) 캡처:
+python3 capture_screenshots.py --html dashboard.html --preset community --cards preset:community --split-height 2200 --out-dir screenshots
+
+# 커뮤니티 2단(1080px) / 전체 11섹션 일괄 캡처 / 사용 가능 카드 목록:
+python3 capture_screenshots.py --html dashboard.html --preset community2 --cards poster,quarters,models_rank,tools_dna,roi --split-height 2200
 python3 capture_screenshots.py --html dashboard.html --out-dir screenshots
-# API 환산 참고치 숨기기:
-python3 capture_screenshots.py --hide-api-est
+python3 capture_screenshots.py --html dashboard.html --list-cards
 ```
 
-### 데모 데이터로 5초 만에 미리보기
-```bash
-python3 build_dashboard.py --input examples/demo_stats.json --out demo_dashboard.html
-# 브라우저에서 demo_dashboard.html 열기
-```
-
-![Demo Overview](assets/demo_overview.png)
-![Demo Role Radar & Achievements](assets/demo_radar_archetype.png)
+### 기타 핵심 대시보드 기능
+- **동적 N축 프로바이더 UI**: 감지된 백엔드에 맞춰 필터 버튼·스택 차트·레이더·심층 카드 자동 구성.
+- **3모드 인터랙티브 ROI 시뮬레이터**: **로컬 전기세 모드**(소비전력 `W` × 가동시간 × `원/kWh`) · **API 실지출 모드**(`actual_usd`) · **구독제 ROI 모드**.
+- **Graceful Degradation**: 일간 CSV 전용 시 7×24 히트맵 자동 안내 · 도구 호출 0건 시 Top Models 전폭 확장 · `tok/s` 실측 시 로컬 GPU 모델별 출력 속도 랭킹(Median·P90) 자동 활성화.
 
 ---
 
-## 3. 대시보드 주요 구성 (v3 Ultimate Edition)
+## 4. 프라이버시 & 자동 테스트
 
-- **0. 1장 완결 썸네일 포스터 (`00_summary_poster.png`)**: 총 토큰·3축 비율·페르소나 아키타입·월별 미니 차트·8종 업적 배지
-- **1. 3축 통합 개요 & 8종 KPI (`01_overview_3axis.png`)**: 총 토큰·출력·캐시 읽기/쓰기·새 입력·캐시 적중률·호출 수·주간/월간/일간 인터랙티브 차트 + 토큰 구성 도넛
-- **2. 분기(Q1~Q4) · 월별 추이 & 누적 마일스톤 (`02_quarters_and_months.png`)**: QoQ 성장률 + 사용자 규모에 맞춘 자동 마일스톤 타임라인
-- **3. 누적 S-Curve · 7d/30d 이동평균 & Top 10 메가 데이 (`03_growth_velocity_top10.png`)**: 일별 분위수(P25/중앙값/평균/P75/P90/최고) + 상위 10일 랭킹
-- **4. 3축 역할 분담 6차원 레이더 · 동시 실행 진화 & 업적 배지 (`04_radar_archetype_swarm.png`)**: 5분 창 기준 주간 동시성 추이 + 8종 업적 자동 판정
-- **5. 구독제 3축 심층 비교 & 주력 모델 세대 교체 연대기 (`05_subscriptions_and_model_evo.png`)**
-- **6. 주요 기록(Highlights) · 연간 캘린더 히트맵 · 7×24 요일×시간대 생체리듬 (`06_highlights_and_heatmaps.png`)**
-- **7. 컨텍스트 깊이 분포 · 캐시 적중 분포 · 세션 파레토 · 인간 스케일 환산 (`07_context_sessions_scale.png`)**
-- **8. 모델 출력 속도(Median/P90 tok/s) · HTTP 신뢰성 · CLI 버전 연대기** *(프록시 텔레메트리가 있는 경우 자동 활성화, 로컬 JSONL 단독 시 자동 숨김 — Graceful Degradation)*
-- **9. 5대 Tool DNA 행동 프로파일 · 통합 도구 랭킹 & 모델 랭킹 (`09_tools_dna_and_models.png`)**
-- **10. 구독제 ROI 인터랙티브 시뮬레이터 & 하네스 텔레메트리 (`10_harness_quota_roi.png`)**
-
----
-
-## 4. 토큰 정규화 규격 (중복 뻥튀기 방지)
-
-서로 다른 AI CLI의 토큰 필드를 공정하게 합산하기 위해 아래 계약을 강제합니다 ([schema/stats_schema.md](schema/stats_schema.md)):
-
-| Provider | `uncached_in` (신규 입력) | `cache_write` | `cache_read` | 비고 |
-|---|---|---|---|---|
-| **Claude Code** | `input_tokens` | `cache_creation_input_tokens` | `cache_read_input_tokens` | `message.id` 기준 스트리밍 중복 제거 |
-| **Antigravity** | `input_tokens` | `0` | `cache_read_tokens` | `transcript_full.jsonl` 우선(`transcript.jsonl` 폴백) |
-| **Codex CLI** | `max(0, input_tokens - cached_input_tokens)` | `0` | `cached_input_tokens` | **OpenAI Responses API 캐시 중복 차감 필수** + 중복 이벤트 제거 |
-
-Cursor, Cline, Windsurf, OpenCode, Gemini CLI, 로컬 vLLM 등 다른 도구를 함께 쓰고 계신다면 [schema/stats_schema.md](schema/stats_schema.md) 규격에 맞춰 JSON을 합산하면 대시보드에 바로 반영됩니다.
-
----
-
-## 5. 프라이버시 & 읽기 전용 원칙
-
-1. **100% READ ONLY**: 모든 수집기는 로컬 로그 파일을 읽기 전용으로만 열며 원본을 절대 수정하거나 삭제하지 않습니다.
-2. **제로 PII / 제로 시크릿**: 프롬프트 본문, 세션 제목, 작업 경로, 호스트명, 이메일, API 키, 세션 UUID를 결과 JSON/HTML에 단 1건도 출력하지 않으며, MCP 외부 도구명(`mcp__*`)도 자동 마스킹합니다.
-3. **자동 감사 게이트**: `python3 privacy_audit.py data/stats_2026.json dashboard.html`로 유출 0건을 확인한 뒤 공유하세요.
-4. **`.gitignore` 기본 보호**: `data/`, `dashboard.html`, `screenshots/`는 `.gitignore`에 등록되어 실수로 개인 통계를 커밋하는 사고를 방지합니다.
-
----
-
-## 6. 프로젝트 구조 & 테스트
-
-```text
-.
-├── collect_local.py                # 표준 라이브러리 100% 로컬 로그 수집기 (RO)
-├── build_dashboard.py              # 단일 파일 HTML v3 대시보드 빌더 (Graceful Degradation)
-├── capture_screenshots.py          # Playwright 2x Retina 섹션별 PNG 캡처기
-├── privacy_audit.py                # PII · 경로 · 시크릿 · UUID 0건 자동 감사기
-├── PROMPT_FOR_AI.md                # AI 코딩 에이전트 복붙용 한/영 1줄 프롬프트
-├── collectors/
-│   └── collect_llm_relay_pg.py     # 선택: llm-relay PostgreSQL RO 수집기 (속도·쿼터·하네스 확장)
-├── schema/
-│   └── stats_schema.md             # 타 AI CLI/IDE 변환용 표준 JSON 스키마
-├── examples/
-│   ├── demo_stats.json             # 100% 합성 익명 데모 데이터
-│   └── generate_demo_stats.py      # 합성 데모 데이터 생성기
-├── tests/
-│   └── test_collect_local.py       # 표준 라이브러리 unittest 스위트
-├── assets/                         # 합성 데모 미리보기 이미지
-└── LICENSE                         # MIT + NO CLAUDE License (MITNC-1.0)
-```
-
-### 단위 테스트 실행
+- **100% READ ONLY**: 모든 SQLite DB(`?mode=ro`), JSONL, CSV/ZIP은 읽기 전용으로만 접근합니다.
+- **로컬 GGUF 경로 자동 익명화**: `/home/<user>/models/Qwen3.5-27B.gguf` 같은 절대 경로가 로그에 남아도 파일명(`Qwen3.5-27B.gguf`)만 남깁니다.
+- **자동 감사 & 단위 테스트**:
 ```bash
 python3 -m unittest discover -s tests -v
-```
-
----
-
-## English Summary
-
-**AI Wrapped 2026** is a strictly **READ-ONLY**, zero-dependency Python template that aggregates your local AI coding CLI transcripts (**Claude Code**, **Antigravity**, **OpenAI Codex CLI**) into a single self-contained dark HTML dashboard and shareable 2× Retina PNG cards.
-
-- **Zero external dependencies** for collection & HTML build (Python 3 stdlib only).
-- **Accurate token normalization**: automatically subtracts `cached_input_tokens` from OpenAI/Codex `input_tokens` so cache reads are never double-counted.
-- **Privacy-clean by default**: exports zero prompts, titles, file paths, hostnames, emails, secrets, or session UUIDs — verified by `python3 privacy_audit.py`.
-- **1-paste AI agent prompt**: copy the English prompt in [PROMPT_FOR_AI.md](PROMPT_FOR_AI.md) into your AI coding agent, or run:
-
-```bash
-python3 collect_local.py -o data/stats_2026.json
-python3 build_dashboard.py --input data/stats_2026.json --out dashboard.html
 python3 privacy_audit.py data/stats_2026.json dashboard.html
 ```
 

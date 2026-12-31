@@ -64,24 +64,37 @@ def audit_file(target: Path) -> List[str]:
 
 
 def main(argv: List[str]) -> int:
-    if len(argv) < 2:
-        print("Usage: python3 privacy_audit.py <stats.json> [dashboard.html ...]", file=sys.stderr)
+    args = [a for a in argv[1:] if a != "--json"]
+    as_json = "--json" in argv[1:]
+    if not args:
+        print("Usage: python3 privacy_audit.py [--json] <stats.json> [dashboard.html ...]", file=sys.stderr)
         return 2
     all_ok = True
-    for raw in argv[1:]:
+    report_files = []
+    total_findings = 0
+    for raw in args:
         p = Path(raw)
         if not p.is_file():
-            print(f"[ERROR] Missing file: {p}", file=sys.stderr)
             all_ok = False
+            report_files.append({"path": str(p), "passed": False, "error": "missing_file", "findings": ["missing_file"]})
+            if not as_json:
+                print(f"[ERROR] Missing file: {p}", file=sys.stderr)
             continue
         issues = audit_file(p)
-        if issues:
+        total_findings += len(issues)
+        passed = len(issues) == 0
+        if not passed:
             all_ok = False
-            print(f"[FAIL] {p}: {len(issues)} privacy finding(s):")
-            for item in issues[:15]:
-                print(f"  - {item}")
-        else:
-            print(f"[PASS] {p}: 0 PII/path/secret/UUID findings")
+        report_files.append({"path": str(p), "passed": passed, "findings_count": len(issues), "findings": issues[:15]})
+        if not as_json:
+            if issues:
+                print(f"[FAIL] {p}: {len(issues)} privacy finding(s):")
+                for item in issues[:15]:
+                    print(f"  - {item}")
+            else:
+                print(f"[PASS] {p}: 0 PII/path/secret/UUID findings")
+    if as_json:
+        print(json.dumps({"passed": all_ok, "total_findings": total_findings, "files": report_files}, ensure_ascii=False, indent=2))
     return 0 if all_ok else 1
 
 

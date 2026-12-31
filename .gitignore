@@ -1,10 +1,12 @@
 # Local user data & generated artifacts (NEVER commit your personal stats/HTML!)
 data/
 dashboard.html
+demo_*.html
 screenshots/
 *.png
 !assets/*.png
 !examples/demo_stats.json
+!examples/demo_homelab_stats.json
 
 # Python
 __pycache__/

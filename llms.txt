@@ -1,0 +1,38 @@
+# AI Wrapped 2026 (`ArkNill/ai-wrapped-2026`)
+
+> Zero-dependency Python 3 (stdlib only) local read-only analyzer & standalone HTML dashboard + native HiDPI Card Export Studio for 2026 AI usage across subscription CLIs (Claude Code, Antigravity, Codex CLI), local homelab tools (OpenCode, Cline/Roo, LM Studio, Open WebUI, LiteLLM, custom vLLM/llama-server JSONL), and API exports (OpenRouter CSV, DeepSeek CSV/ZIP).
+
+## Autonomous 2-Command Workflow (For AI Agents)
+
+1. Discover local logs/DBs/Downloads strictly read-only (<0.3s, writes nothing):
+   `python3 run_wrapped.py --discover --json`
+2. Run one-shot pipeline (collect RO -> build HTML -> mandatory privacy_audit gate -> community-ready 2x split PNGs or zero-install Browser Card Studio fallback):
+   `python3 run_wrapped.py --json`
+   (Add `--include-detected-downloads` if step 1 found OpenRouter/DeepSeek/LiteLLM/OpenWebUI candidates, or pass explicit flags.)
+
+## Exit Codes (`run_wrapped.py`)
+
+- `0`: Success (`status="ok"` with PNGs, or `status="ok_browser_studio"` if Playwright/Chromium is not installed)
+- `2`: Invalid CLI arguments or missing explicit file
+- `3`: No 2026 usage data found (`status="no_data"`)
+- `4`: Privacy audit FAILED (`status="privacy_failed"` — hard gate before screenshots)
+- `5`: Runtime build/capture error
+
+## Key Files
+
+- [AGENTS.md](AGENTS.md): Full autonomous AI agent execution protocol, safety invariants, decision tree, and error playbook.
+- [README.md](README.md): Overview, copy-paste AI prompt, supported backends table, CLI quick start, and Card Export Studio features.
+- [PROMPT_FOR_AI.md](PROMPT_FOR_AI.md): Copy-pasteable Korean & English prompts for users.
+- [run_wrapped.py](run_wrapped.py): One-shot LLM-First orchestrator (`--discover --json`, `--json`, `--demo homelab|sub`).
+- [collect_local.py](collect_local.py): Zero-dependency stdlib read-only collector for 11 backends + `--discover --json`.
+- [build_dashboard.py](build_dashboard.py): Standalone offline HTML builder with built-in Native HiDPI Card Export Studio (up to 30 cards, 2200px anti-recompression auto-split, 2x/3x PNG & WebP).
+- [capture_screenshots.py](capture_screenshots.py): Optional Playwright Chromium CLI renderer (`--preset community|community2|mobile|wide`, `--cards`, `--split-height`, `--list-cards`, `--json-summary`).
+- [privacy_audit.py](privacy_audit.py): Zero-dependency PII/path/GGUF-prefix/secret/private-IP/UUID auditor (`--json`).
+- [schema/stats_schema.md](schema/stats_schema.md): v2 stats JSON schema and token cache-normalization contract.
+
+## Safety & Privacy Invariants
+
+- Strictly READ ONLY on all source logs, SQLite DBs (`?mode=ro`), and CSV/ZIP files.
+- Never inspect raw prompt text or secrets; never run unbounded `find /` or `find ~`.
+- Mandatory `privacy_audit.py` 0-findings gate before sharing any output.
+- Licensed under `MITNC-1.0` (see `LICENSE`).
